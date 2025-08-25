@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全驗證 - 科技門戶</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            overflow-x: hidden;
+        }
+        
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+        
+        .neon-border {
+            border: 2px solid #00ffff;
+            box-shadow: 
+                0 0 10px #00ffff,
+                inset 0 0 10px rgba(0, 255, 255, 0.1);
+            animation: neonPulse 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes neonPulse {
+            from { box-shadow: 0 0 10px #00ffff, inset 0 0 10px rgba(0, 255, 255, 0.1); }
+            to { box-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff, inset 0 0 20px rgba(0, 255, 255, 0.2); }
+        }
+        
+        .hologram {
+            background: linear-gradient(45deg, transparent 30%, rgba(0, 255, 255, 0.1) 50%, transparent 70%);
+            background-size: 20px 20px;
+            animation: hologramMove 3s linear infinite;
+        }
+        
+        @keyframes hologramMove {
+            0% { background-position: -20px -20px; }
+            100% { background-position: 20px 20px; }
+        }
+        
+        .cyber-button {
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cyber-button:hover {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            color: #000;
+            box-shadow: 0 0 30px #00ffff;
+            transform: translateY(-2px);
+        }
+        
+        .cyber-button:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .cyber-button:hover:before {
+            left: 100%;
+        }
+        
+        .glitch {
+            animation: glitch 2s infinite;
+        }
+        
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+        
+        .scan-line {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scan-line:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(-10px); }
+            100% { transform: translateY(200px); }
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .error-shake {
+            animation: errorShake 0.5s ease-in-out;
+        }
+        
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .success-glow {
+            animation: successGlow 1s ease-in-out;
+        }
+        
+        @keyframes successGlow {
+            0% { box-shadow: 0 0 10px #00ff00; }
+            50% { box-shadow: 0 0 30px #00ff00, 0 0 50px #00ff00; }
+            100% { box-shadow: 0 0 10px #00ff00; }
+        }
+        
+        /* 隱藏數字輸入框的上下箭頭 */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen cyber-grid flex items-center justify-center p-4">
+    <div class="matrix-bg" id="matrixBg"></div>
+    
+    <div class="max-w-md w-full">
+        <!-- 主要驗證容器 -->
+        <div class="neon-border rounded-lg p-8 bg-black bg-opacity-80 hologram scan-line">
+            <!-- 標題 -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-cyan-400 mb-2 glitch">
+                    🔒 安全驗證
+                </h1>
+                <p class="text-cyan-300 text-sm uppercase tracking-wider">
+                    SECURITY PROTOCOL ACTIVE
+                </p>
+                <div class="w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent mt-4"></div>
+            </div>
+            
+            <!-- 驗證問題 -->
+            <div class="mb-6">
+                <div class="bg-gray-900 border border-cyan-400 rounded p-4 mb-4">
+                    <p class="text-cyan-300 text-sm mb-2">🤖 防機器人驗證</p>
+                    <p class="text-white text-lg font-bold" id="mathQuestion">
+                        載入中...
+                    </p>
+                </div>
+                
+                <input 
+                    type="number" 
+                    id="answerInput"
+                    class="w-full p-3 bg-gray-900 border-2 border-cyan-400 rounded text-cyan-400 font-mono text-lg focus:outline-none focus:border-cyan-300 focus:shadow-lg focus:shadow-cyan-400/50"
+                    placeholder="輸入答案"
+                    autocomplete="off"
+                    style="-webkit-appearance: none; -moz-appearance: textfield;"
+                >
+            </div>
+            
+            <!-- 驗證按鈕 -->
+            <button 
+                onclick="verifyAnswer()"
+                class="cyber-button w-full py-3 px-6 rounded font-bold text-lg mb-4"
+            >
+                🚀 驗證並進入
+            </button>
+            
+            <!-- 狀態顯示 -->
+            <div id="statusMessage" class="text-center text-sm"></div>
+            
+            <!-- 進度條 -->
+            <div class="mt-4">
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div id="progressBar" class="bg-gradient-to-r from-cyan-400 to-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部裝飾 -->
+        <div class="text-center mt-6">
+            <p class="text-cyan-400 text-xs uppercase tracking-widest opacity-60">
+                ⚡ HUGO TECH PORTAL ⚡
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let currentAnswer = 0;
+        let attempts = 0;
+        const maxAttempts = 3;
+        const lockDuration = 3 * 60 * 1000; // 3分鐘
+        
+        // 獲取用戶IP（模擬）
+        function getUserIP() {
+            // 在實際環境中，這會是真實的IP地址
+            // 這裡使用瀏覽器指紋作為唯一標識
+            return 'user_' + (navigator.userAgent + navigator.language + screen.width + screen.height).hashCode();
+        }
+        
+        // 簡單的字符串哈希函數
+        String.prototype.hashCode = function() {
+            var hash = 0;
+            if (this.length == 0) return hash;
+            for (var i = 0; i < this.length; i++) {
+                var char = this.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return Math.abs(hash);
+        };
+        
+        // 檢查IP是否被鎖定
+        function checkIPLock() {
+            const userIP = getUserIP();
+            const lockKey = 'ip_lock_' + userIP;
+            const lockData = localStorage.getItem(lockKey);
+            
+            if (lockData) {
+                const lockInfo = JSON.parse(lockData);
+                const now = Date.now();
+                
+                if (now < lockInfo.unlockTime) {
+                    const remainingTime = Math.ceil((lockInfo.unlockTime - now) / 1000);
+                    return {
+                        locked: true,
+                        remainingTime: remainingTime
+                    };
+                } else {
+                    // 鎖定時間已過，清除鎖定
+                    localStorage.removeItem(lockKey);
+                }
+            }
+            
+            return { locked: false };
+        }
+        
+        // 鎖定IP
+        function lockIP() {
+            const userIP = getUserIP();
+            const lockKey = 'ip_lock_' + userIP;
+            const unlockTime = Date.now() + lockDuration;
+            
+            localStorage.setItem(lockKey, JSON.stringify({
+                unlockTime: unlockTime,
+                attempts: attempts
+            }));
+        }
+        
+        // 顯示鎖定狀態
+        function showLockStatus(remainingTime) {
+            const statusMessage = document.getElementById('statusMessage');
+            const button = document.querySelector('.cyber-button');
+            const answerInput = document.getElementById('answerInput');
+            
+            button.disabled = true;
+            button.style.opacity = '0.5';
+            answerInput.disabled = true;
+            answerInput.style.opacity = '0.5';
+            
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
+            
+            statusMessage.innerHTML = `<span class="text-red-400">🔒 IP已被鎖定！剩餘時間：${minutes}分${seconds}秒</span>`;
+            
+            // 每秒更新倒計時
+            const countdown = setInterval(() => {
+                remainingTime--;
+                if (remainingTime <= 0) {
+                    clearInterval(countdown);
+                    location.reload(); // 重新載入頁面
+                } else {
+                    const mins = Math.floor(remainingTime / 60);
+                    const secs = remainingTime % 60;
+                    statusMessage.innerHTML = `<span class="text-red-400">🔒 IP已被鎖定！剩餘時間：${mins}分${secs}秒</span>`;
+                }
+            }, 1000);
+        }
+        
+        // 生成數學題目
+        function generateMathQuestion() {
+            const operations = ['+', '-', '×'];
+            const operation = operations[Math.floor(Math.random() * operations.length)];
+            
+            let num1, num2, answer, questionText;
+            
+            switch(operation) {
+                case '+':
+                    num1 = Math.floor(Math.random() * 50) + 1;
+                    num2 = Math.floor(Math.random() * 50) + 1;
+                    answer = num1 + num2;
+                    questionText = `${num1} + ${num2} = ?`;
+                    break;
+                case '-':
+                    num1 = Math.floor(Math.random() * 50) + 20;
+                    num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+                    answer = num1 - num2;
+                    questionText = `${num1} - ${num2} = ?`;
+                    break;
+                case '×':
+                    num1 = Math.floor(Math.random() * 12) + 1;
+                    num2 = Math.floor(Math.random() * 12) + 1;
+                    answer = num1 * num2;
+                    questionText = `${num1} × ${num2} = ?`;
+                    break;
+            }
+            
+            currentAnswer = answer;
+            document.getElementById('mathQuestion').textContent = questionText;
+        }
+        
+        // 驗證答案
+        function verifyAnswer() {
+            // 檢查是否被鎖定
+            const lockStatus = checkIPLock();
+            if (lockStatus.locked) {
+                showLockStatus(lockStatus.remainingTime);
+                return;
+            }
+            
+            const userAnswer = parseInt(document.getElementById('answerInput').value);
+            const statusMessage = document.getElementById('statusMessage');
+            const progressBar = document.getElementById('progressBar');
+            const answerInput = document.getElementById('answerInput');
+            
+            if (isNaN(userAnswer)) {
+                showError('請輸入有效的數字！');
+                return;
+            }
+            
+            attempts++;
+            
+            if (userAnswer === currentAnswer) {
+                // 答案正確 - 清除任何現有的錯誤記錄
+                const userIP = getUserIP();
+                const lockKey = 'ip_lock_' + userIP;
+                localStorage.removeItem(lockKey);
+                
+                statusMessage.innerHTML = '<span class="text-green-400">✅ 驗證成功！正在跳轉並關閉頁面...</span>';
+                answerInput.classList.add('success-glow');
+                progressBar.style.width = '100%';
+                
+                // 跳轉並關閉頁面
+                setTimeout(() => {
+                    window.open('https://hugo.walking-cat.com?auth=success', '_blank');
+                    // 嘗試關閉當前頁面
+                    setTimeout(() => {
+                        window.close();
+                        // 如果無法關閉，顯示提示
+                        setTimeout(() => {
+                            if (!window.closed) {
+                                statusMessage.innerHTML = '<span class="text-green-400">✅ 驗證成功！請手動關閉此頁面</span>';
+                            }
+                        }, 500);
+                    }, 1000);
+                }, 1500);
+                
+            } else {
+                // 答案錯誤 - 立即生成新題目
+                generateMathQuestion();
+                answerInput.value = '';
+                
+                const remainingAttempts = maxAttempts - attempts;
+                
+                if (remainingAttempts > 0) {
+                    showError(`❌ 答案錯誤！題目已更換，還有 ${remainingAttempts} 次機會`);
+                } else {
+                    // 達到最大錯誤次數，鎖定IP
+                    lockIP();
+                    showError('❌ 錯誤次數過多！IP已被鎖定3分鐘');
+                    document.querySelector('.cyber-button').disabled = true;
+                    document.querySelector('.cyber-button').style.opacity = '0.5';
+                    answerInput.disabled = true;
+                    answerInput.style.opacity = '0.5';
+                }
+            }
+            
+            // 更新進度條
+            progressBar.style.width = `${(attempts / maxAttempts) * 100}%`;
+        }
+        
+        // 顯示錯誤訊息
+        function showError(message) {
+            const statusMessage = document.getElementById('statusMessage');
+            const answerInput = document.getElementById('answerInput');
+            
+            statusMessage.innerHTML = `<span class="text-red-400">${message}</span>`;
+            answerInput.classList.add('error-shake');
+            
+            setTimeout(() => {
+                answerInput.classList.remove('error-shake');
+            }, 500);
+        }
+        
+        // 按 Enter 鍵提交
+        document.getElementById('answerInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyAnswer();
+            }
+        });
+        
+        // 創建矩陣背景效果
+        function createMatrixEffect() {
+            const matrixBg = document.getElementById('matrixBg');
+            const chars = '01';
+            
+            for (let i = 0; i < 50; i++) {
+                const span = document.createElement('span');
+                span.textContent = chars[Math.floor(Math.random() * chars.length)];
+                span.style.position = 'absolute';
+                span.style.left = Math.random() * 100 + '%';
+                span.style.top = Math.random() * 100 + '%';
+                span.style.color = 'rgba(0, 255, 255, 0.3)';
+                span.style.fontSize = '12px';
+                span.style.fontFamily = 'monospace';
+                span.style.animation = `float ${3 + Math.random() * 4}s ease-in-out infinite`;
+                matrixBg.appendChild(span);
+            }
+        }
+        
+        // 添加浮動動畫
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+                50% { transform: translateY(-20px) rotate(180deg); opacity: 0.7; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 初始化
+        window.onload = function() {
+            // 檢查是否被鎖定
+            const lockStatus = checkIPLock();
+            if (lockStatus.locked) {
+                showLockStatus(lockStatus.remainingTime);
+                return;
+            }
+            
+            generateMathQuestion();
+            createMatrixEffect();
+            
+            // 聚焦到輸入框
+            document.getElementById('answerInput').focus();
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97479ae242206b6f',t:'MTc1NjA4ODM3MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
